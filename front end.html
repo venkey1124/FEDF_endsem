@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Attendance App</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+const { useReducer } = React;
+
+const initialStudents = [
+  { id: 1, name: "Alice", status: null },
+  { id: 2, name: "Brian", status: null },
+  { id: 3, name: "Carla", status: null }
+];
+
+function reducer(state, action) {
+  switch (action.type) {
+    case "PRESENT":
+      return state.map(s => s.id === action.id ? { ...s, status: "Present" } : s);
+    case "ABSENT":
+      return state.map(s => s.id === action.id ? { ...s, status: "Absent" } : s);
+    case "RESET":
+      return state.map(s => ({ ...s, status: null }));
+    default:
+      return state;
+  }
+}
+
+function App() {
+  const [students, dispatch] = useReducer(reducer, initialStudents);
+
+  return (
+    <div>
+      <h2>Attendance</h2>
+      <button onClick={() => dispatch({ type: "RESET" })}>Reset</button>
+
+      <table border="1" cellPadding="5">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {students.map(s => (
+            <tr key={s.id}>
+              <td>{s.name}</td>
+              <td>{s.status || "-"}</td>
+              <td>
+                <button onClick={() => dispatch({ type: "PRESENT", id: s.id })}>Present</button>
+                <button onClick={() => dispatch({ type: "ABSENT", id: s.id })}>Absent</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+
+</script>
+</body>
+</html>
